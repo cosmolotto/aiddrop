@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: aiddrop-api
+    env: python
+    buildCommand: pip install -r requirements.txt && python -c "import app; app.init_db()"
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
+    envVars:
+      - key: AIDDROP_ADMIN_KEY
+        generateValue: true
+      - key: ALPHABOT_API_KEY
+        generateValue: true
+      - key: MORVEN_AIRDROP_KEY
+        value: ""
+      - key: DAILY_CLAIM_MRV
+        value: "5"
+      - key: USD_MRV_RATE
+        value: "20"

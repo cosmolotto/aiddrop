@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AidDrop — Every Trade Helps Someone</title>
+<meta name="description" content="AlphaBot donates 5% of every profitable trade to the MRV humanitarian pool. Claim your daily MRV or donate to help others.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#FAF8F3;--cream2:#F2EDE3;--earth:#2C1810;--earth2:#4A2C1A;
+  --earth3:#7A5540;--gold:#C49A2A;--gold2:#E8B83A;--gold-pale:#F5E8C0;
+  --green:#4A7C59;--green2:#5E9B6F;--green-pale:#D4E8DA;
+  --terra:#C4623A;--terra2:#E0774D;--terra-pale:#F5DDD4;
+  --border:rgba(44,24,16,.10);--shadow:rgba(44,24,16,.08);--shadow2:rgba(44,24,16,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--earth);line-height:1.6;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:.4;}
+h1,h2,h3,h4{font-family:'Lora',Georgia,serif;font-weight:600;line-height:1.2;}
+h1{font-size:clamp(2.4rem,5vw,4.2rem);letter-spacing:-.02em;}
+h2{font-size:clamp(1.8rem,3.5vw,2.8rem);letter-spacing:-.015em;}
+h3{font-size:1.35rem;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px max(24px,5vw);display:flex;align-items:center;justify-content:space-between;background:rgba(250,248,243,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);transition:box-shadow .3s;}
+nav.scrolled{box-shadow:0 4px 24px var(--shadow2);}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Lora',serif;font-size:1.2rem;font-weight:700;color:var(--earth);text-decoration:none;}
+.logo-icon{width:34px;height:34px;background:var(--earth);color:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.nav-links{display:flex;align-items:center;gap:28px;}
+.nav-links a{font-size:.875rem;font-weight:500;color:var(--earth3);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--earth);}
+.nav-cta{background:var(--earth);color:var(--cream)!important;padding:8px 18px;border-radius:100px;}
+.hero{min-height:100vh;padding:120px max(24px,6vw) 80px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;top:-100px;right:-200px;width:700px;height:700px;background:radial-gradient(circle,rgba(196,154,42,.08) 0%,transparent 70%);pointer-events:none;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:var(--green-pale);color:var(--green);border:1px solid rgba(74,124,89,.2);padding:5px 14px;border-radius:100px;font-size:.8rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:20px;}
+.hero-tag::before{content:'●';font-size:8px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{margin-bottom:20px;}
+.hero h1 em{font-style:italic;background:linear-gradient(135deg,var(--terra),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:1.1rem;color:var(--earth3);line-height:1.7;max-width:480px;margin-bottom:36px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.hero-stats{background:var(--earth);border-radius:24px;padding:36px 32px;color:var(--cream);position:relative;overflow:hidden;}
+.hero-stats::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(196,154,42,.15),transparent);pointer-events:none;}
+.stats-label{font-size:.75rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(250,248,243,.4);margin-bottom:28px;}
+.pool-number{font-family:'Lora',serif;font-size:3.2rem;font-weight:700;color:var(--gold2);line-height:1;margin-bottom:6px;letter-spacing:-.02em;}
+.pool-unit{font-size:.875rem;color:rgba(250,248,243,.5);margin-bottom:32px;}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.stat-box{background:rgba(250,248,243,.06);border:1px solid rgba(250,248,243,.08);border-radius:12px;padding:14px;}
+.stat-box-val{font-family:'Lora',serif;font-size:1.5rem;font-weight:600;color:var(--cream);}
+.stat-box-lbl{font-size:.72rem;color:rgba(250,248,243,.4);margin-top:3px;}
+.pool-bar{height:6px;background:rgba(250,248,243,.1);border-radius:3px;overflow:hidden;margin-bottom:8px;}
+.pool-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;width:0%;transition:width 1.5s cubic-bezier(.4,0,.2,1);}
+.pool-bar-label{font-size:.72rem;color:rgba(250,248,243,.35);display:flex;justify-content:space-between;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.925rem;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all .2s;white-space:nowrap;}
+.btn-earth{background:var(--earth);color:var(--cream);}
+.btn-earth:hover{background:var(--earth2);transform:translateY(-1px);box-shadow:0 6px 20px var(--shadow2);}
+.btn-gold{background:var(--gold);color:var(--earth);}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-1px);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:var(--green2);transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--earth);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:var(--earth3);background:var(--cream2);}
+.btn-terra{background:var(--terra);color:#fff;}
+.btn-terra:hover{background:var(--terra2);transform:translateY(-1px);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;}
+.btn-lg{padding:15px 30px;font-size:1rem;}
+.section{padding:80px max(24px,6vw);position:relative;}
+.section-alt{background:var(--cream2);}
+.section-dark{background:var(--earth);color:var(--cream);}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.section-label::before{content:'◈';font-size:10px;}
+.section-sub{font-size:1.05rem;color:var(--earth3);max-width:540px;margin:12px 0 40px;line-height:1.7;}
+.section-dark .section-sub{color:rgba(250,248,243,.55);}
+.claim-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:start;}
+.claim-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:36px;box-shadow:0 4px 32px var(--shadow);}
+.claim-amount{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;}
+.claim-amount .big{font-family:'Lora',serif;font-size:3.5rem;font-weight:700;color:var(--green);line-height:1;}
+.claim-amount .unit{font-size:1.1rem;color:var(--earth3);}
+.claim-period{font-size:.85rem;color:var(--earth3);margin-bottom:28px;}
+.form-field{margin-bottom:16px;}
+.form-field label{display:block;font-size:.8rem;font-weight:600;color:var(--earth3);letter-spacing:.3px;margin-bottom:6px;}
+.form-field input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;background:var(--cream);color:var(--earth);outline:none;transition:border-color .2s;}
+.form-field input:focus{border-color:var(--gold);}
+.claim-info{background:var(--gold-pale);border:1px solid rgba(196,154,42,.2);border-radius:12px;padding:14px 16px;font-size:.82rem;color:var(--earth2);margin-bottom:20px;line-height:1.6;}
+.pool-remaining{display:flex;align-items:center;justify-content:space-between;background:var(--green-pale);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--green);font-weight:500;margin-bottom:20px;}
+.claim-rules{background:var(--cream2);border-radius:16px;padding:24px;}
+.claim-rules h4{margin-bottom:14px;font-size:1rem;}
+.rule-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:.875rem;color:var(--earth3);}
+.rule-icon{width:24px;height:24px;min-width:24px;background:var(--earth);color:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px;}
+.donate-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start;}
+.how-alphabot{background:rgba(250,248,243,.05);border:1px solid rgba(250,248,243,.1);border-radius:20px;padding:32px;}
+.alphabot-flow{display:flex;flex-direction:column;gap:0;margin:24px 0;}
+.flow-step{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid rgba(250,248,243,.08);}
+.flow-step:last-child{border-bottom:none;}
+.flow-num{width:32px;height:32px;min-width:32px;background:var(--gold);color:var(--earth);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;margin-top:2px;}
+.flow-txt h4{font-size:.95rem;color:var(--cream);margin-bottom:3px;}
+.flow-txt p{font-size:.82rem;color:rgba(250,248,243,.45);line-height:1.5;}
+.donate-form-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:36px;box-shadow:0 4px 32px var(--shadow);}
+.amount-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.amount-pill{padding:6px 16px;border-radius:100px;border:1.5px solid var(--border);background:transparent;color:var(--earth3);font-size:.82rem;font-weight:500;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.amount-pill:hover,.amount-pill.active{border-color:var(--terra);background:var(--terra-pale);color:var(--terra);}
+.mrv-equiv{background:var(--terra-pale);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--terra);font-weight:500;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;}
+.how-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:32px 28px;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s;}
+.how-card:hover{box-shadow:0 12px 40px var(--shadow2);transform:translateY(-3px);}
+.how-card::before{content:attr(data-num);position:absolute;top:-12px;right:20px;font-family:'Lora',serif;font-size:5rem;font-weight:700;color:rgba(44,24,16,.04);line-height:1;}
+.how-icon{width:52px;height:52px;background:var(--cream2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:18px;}
+.how-card h3{margin-bottom:10px;}
+.how-card p{font-size:.88rem;color:var(--earth3);line-height:1.65;}
+.connector{position:absolute;top:50%;right:-13px;width:26px;height:2px;background:var(--gold);z-index:1;}
+.activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;}
+.activity-card{background:rgba(250,248,243,.04);border:1px solid rgba(250,248,243,.1);border-radius:16px;padding:24px;}
+.activity-card h4{font-size:1rem;color:var(--cream);margin-bottom:16px;}
+.activity-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(250,248,243,.06);font-size:.82rem;}
+.activity-item:last-child{border-bottom:none;}
+.activity-who{color:rgba(250,248,243,.5);}
+.activity-amt{color:var(--gold2);font-weight:600;}
+.activity-amt.claim{color:var(--green2);}
+.activity-time{font-size:.72rem;color:rgba(250,248,243,.25);}
+.toast{position:fixed;bottom:28px;right:28px;z-index:999;padding:14px 20px;border-radius:12px;font-size:.875rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.15);transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{background:var(--earth);color:var(--cream);border-left:4px solid var(--green);}
+.toast.er{background:#fff;color:var(--earth);border-left:4px solid var(--terra);}
+.toast.inf{background:#fff;color:var(--earth);border-left:4px solid var(--gold);}
+footer{background:var(--earth);color:rgba(250,248,243,.4);padding:48px max(24px,6vw);text-align:center;}
+footer .footer-logo{font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:var(--cream);margin-bottom:12px;}
+footer p{font-size:.82rem;line-height:1.7;}
+footer a{color:var(--gold);text-decoration:none;}
+footer .footer-links{display:flex;gap:24px;justify-content:center;margin:20px 0;}
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+@media(max-width:900px){.hero,.claim-grid,.donate-grid,.how-grid,.activity-grid{grid-template-columns:1fr;}.connector{display:none;}}
+@media(max-width:600px){.nav-links{display:none;}.hero{padding-top:100px;}.stat-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">◈</div>
+    AidDrop
+  </a>
+  <div class="nav-links">
+    <a href="#claim">Claim MRV</a>
+    <a href="#donate">Donate</a>
+    <a href="#how">How It Works</a>
+    <a href="#claim" class="nav-cta">Get MRV →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag fade-up">Powered by AlphaBot Profits</div>
+    <h1 class="fade-up">Your crypto trades fund <em>humanitarian aid</em></h1>
+    <p class="hero-sub fade-up">Every time AlphaBot makes a profitable trade, 5% of that profit flows into the MRV pool. Real people claim it. Real impact, automatic.</p>
+    <div class="hero-btns fade-up">
+      <a href="#claim" class="btn btn-earth btn-lg">Claim Daily MRV</a>
+      <a href="#donate" class="btn btn-outline btn-lg">Donate →</a>
+    </div>
+  </div>
+  <div class="hero-stats fade-up">
+    <div class="stats-label">Live MRV Pool</div>
+    <div class="pool-number" id="hero-pool">—</div>
+    <div class="pool-unit">MRV available to claim</div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-box-val" id="hero-donated">—</div><div class="stat-box-lbl">Total Donated</div></div>
+      <div class="stat-box"><div class="stat-box-val" id="hero-claimed">—</div><div class="stat-box-lbl">Total Claimed</div></div>
+    </div>
+    <div class="pool-bar"><div class="pool-bar-fill" id="pool-bar-fill"></div></div>
+    <div class="pool-bar-label">
+      <span>0 claimed</span>
+      <span id="pool-bar-pct">0% distributed</span>
+    </div>
+  </div>
+</section>
+
+<!-- CLAIM -->
+<section class="section section-alt" id="claim">
+  <div class="section-label fade-up">Daily Claim</div>
+  <h2 class="fade-up">Claim your free MRV</h2>
+  <p class="section-sub fade-up">Every day, anyone can claim a share of the pool. Connect your MorvenWallet and receive MRV directly — no purchase required.</p>
+  <div class="claim-grid">
+    <div class="claim-card fade-up">
+      <h3>Today's Claim</h3>
+      <div class="claim-amount">
+        <span class="big" id="daily-amount">5</span>
+        <span class="unit">MRV / day</span>
+      </div>
+      <p class="claim-period">≈ $0.25 · Resets at midnight UTC</p>
+      <div class="pool-remaining">
+        <span>🌿 Pool remaining</span>
+        <strong id="pool-remain-val">loading…</strong>
+      </div>
+      <div class="claim-info">
+        <strong>One claim per wallet per day.</strong> Connect your MorvenWallet to receive MRV directly, or enter your email to reserve your claim and link a wallet later.
+      </div>
+      <div class="form-field">
+        <label>Email Address</label>
+        <input type="email" id="claim-email" placeholder="you@example.com">
+      </div>
+      <div id="wallet-connected-info" style="display:none;background:var(--green-pale);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--green);margin-bottom:16px;font-weight:500;"></div>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <button class="btn btn-outline" style="flex:1;border-radius:10px;padding:10px" onclick="connectWalletForClaim()">◈ Connect Wallet</button>
+        <button id="claim-btn" class="btn btn-green" style="flex:2;border-radius:10px" onclick="doClaim()">Claim 5 MRV →</button>
+      </div>
+      <div id="claim-result" style="display:none;background:var(--green-pale);border-radius:12px;padding:14px 16px;font-size:.875rem;color:var(--green)"></div>
+    </div>
+
+    <div class="claim-rules fade-up">
+      <h4>How Claiming Works</h4>
+      <div class="rule-item">
+        <div class="rule-icon">1</div>
+        <div><strong style="color:var(--earth)">Connect your wallet</strong><br>Link your MorvenWallet to receive MRV directly to your balance.</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">2</div>
+        <div><strong style="color:var(--earth)">One claim per day</strong><br>Each wallet or email address can claim once every 24 hours. Limit resets at midnight UTC.</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">3</div>
+        <div><strong style="color:var(--earth)">MRV sent automatically</strong><br>Your MRV arrives in your MorvenWallet within seconds of claiming.</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">4</div>
+        <div><strong style="color:var(--earth)">Spend across the ecosystem</strong><br>Use MRV at LetterForge, FinanceFlow, Arcade Vault, and more Morven apps.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DONATE -->
+<section class="section section-dark" id="donate">
+  <div class="section-label fade-up">Donations</div>
+  <h2 class="fade-up" style="color:var(--cream)">Every profit, a purpose</h2>
+  <p class="section-sub fade-up">AlphaBot automatically donates 5% of every profitable trade. You can also donate directly — $1 = 20 MRV.</p>
+  <div class="donate-grid">
+    <div class="how-alphabot fade-up">
+      <h3 style="color:var(--cream);margin-bottom:8px">AlphaBot Auto-Feed</h3>
+      <p style="font-size:.85rem;color:rgba(250,248,243,.45);margin-bottom:20px;line-height:1.6">Real-time profit sharing from algorithmic trading.</p>
+      <div class="alphabot-flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-txt"><h4>AlphaBot executes a trade</h4><p>The trading algorithm detects a profitable opportunity and makes a move on the market.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-txt"><h4>5% profit → AidDrop pool</h4><p>On every profitable close, AlphaBot automatically calls POST /api/donate with 5% of the gain.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-txt"><h4>Pool grows in real time</h4><p>Each donation is recorded, the pool balance updates immediately, and claimants benefit.</p></div>
+        </div>
+      </div>
+      <div style="background:rgba(250,248,243,.05);border:1px solid rgba(250,248,243,.1);border-radius:12px;padding:14px 16px;">
+        <p style="font-size:.8rem;font-weight:600;color:rgba(250,248,243,.7);margin-bottom:10px">Recent AlphaBot donations</p>
+        <div id="alphabot-donations"></div>
+      </div>
+    </div>
+
+    <div class="donate-form-card fade-up">
+      <h3 style="margin-bottom:6px">Donate Directly</h3>
+      <p style="font-size:.85rem;color:var(--earth3);margin-bottom:22px">Choose an amount below. $1 = 20 MRV added to the humanitarian pool.</p>
+      <div class="amount-pills">
+        <button class="amount-pill active" onclick="setAmount(5,this)">$5</button>
+        <button class="amount-pill" onclick="setAmount(10,this)">$10</button>
+        <button class="amount-pill" onclick="setAmount(25,this)">$25</button>
+        <button class="amount-pill" onclick="setAmount(50,this)">$50</button>
+        <button class="amount-pill" onclick="setAmount(100,this)">$100</button>
+      </div>
+      <div class="form-field">
+        <label>USD Amount</label>
+        <input type="number" id="donate-usd" placeholder="5.00" value="5" min="1" step="1" oninput="updateMrvEquiv(this.value)">
+      </div>
+      <div class="mrv-equiv">
+        <span>◈</span>
+        <strong><span id="mrv-equiv-amount">100</span> MRV</strong> will be added to the humanitarian pool
+      </div>
+      <div class="form-field">
+        <label>Your Name or Alias (optional)</label>
+        <input type="text" id="donate-name" placeholder="Anonymous Hero">
+      </div>
+      <div class="form-field">
+        <label>Note (optional)</label>
+        <input type="text" id="donate-note" placeholder="For communities in flood-affected regions…">
+      </div>
+      <button class="btn btn-terra btn-lg" style="width:100%;border-radius:12px" onclick="doDonate()">Donate Now →</button>
+      <p style="font-size:.75rem;color:var(--earth3);margin-top:12px;text-align:center">MRV is a utility token distributed freely. This is not a financial product.</p>
+    </div>
+  </div>
+
+  <div class="activity-grid" style="margin-top:60px">
+    <div class="activity-card fade-up">
+      <h4>◈ Recent Donations</h4>
+      <div id="donations-feed"></div>
+    </div>
+    <div class="activity-card fade-up">
+      <h4>🌿 Recent Claims</h4>
+      <div id="claims-feed"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-label fade-up">The Mechanism</div>
+  <h2 class="fade-up">A self-sustaining aid loop</h2>
+  <p class="section-sub fade-up">No grants. No fundraising drives. Just algorithmic trading profits, automatically redistributed.</p>
+  <div class="how-grid">
+    <div class="how-card fade-up" data-num="01" style="position:relative">
+      <div class="how-icon">🤖</div>
+      <h3>AlphaBot Trades</h3>
+      <p>AlphaBot's algorithm monitors crypto markets 24/7. Each profitable trade automatically triggers a 5% donation to the AidDrop pool.</p>
+      <div class="connector"></div>
+    </div>
+    <div class="how-card fade-up" data-num="02" style="position:relative">
+      <div class="how-icon" style="background:var(--terra-pale)">◈</div>
+      <h3>Pool Fills With MRV</h3>
+      <p>Donated MRV accumulates in a transparent pool. Anyone can see the balance, the donation history, and exactly how much has been claimed.</p>
+      <div class="connector"></div>
+    </div>
+    <div class="how-card fade-up" data-num="03">
+      <div class="how-icon" style="background:var(--green-pale)">🌿</div>
+      <h3>You Claim Daily</h3>
+      <p>Connect your MorvenWallet and claim your daily 5 MRV. Spend it across the Morven Empire — or save it as the ecosystem grows in value.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">◈ AidDrop × MorvenWallet</div>
+  <p>Part of the <a href="https://morvenempire.com">Morven Empire</a> ecosystem.<br>
+  MRV is a utility token — not sold, only earned and distributed.<br>
+  <a href="https://vercel-financeflow.vercel.app">FinanceFlow</a> · <a href="https://coverletter-ai.vercel.app">LetterForge</a> · <a href="https://arcade-vault.vercel.app">Arcade Vault</a></p>
+  <p style="margin-top:16px;font-size:.75rem">contact@morvenempire.com</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://morven-sdk.vercel.app/morven.js"></script>
+<script>
+const API = window.AIDDROP_API || 'https://aiddrop-api.onrender.com';
+const USD_MRV_RATE = 20;
+let _claimWalletId = null, _claimJwt = null, _donateAmt = 5;
+
+/* ─── Toast ─────────────────────────────────────────────────────── */
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + (type || 'ok');
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3800);
+}
+
+/* ─── Animated counter ───────────────────────────────────────────── */
+function animateCount(el, from, to, duration) {
+  const d = duration || 1200;
+  const start = performance.now();
+  const range = to - from;
+  function step(ts) {
+    const p = Math.min((ts - start) / d, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + range * ease).toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ─── timeAgo ─────────────────────────────────────────────────────── */
+function timeAgo(ts) {
+  if (!ts) return '';
+  const diff = Math.floor((Date.now() - new Date(ts)) / 1000);
+  if (diff < 60) return diff + 's ago';
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+  return Math.floor(diff / 86400) + 'd ago';
+}
+
+/* ─── Pool stats ─────────────────────────────────────────────────── */
+async function loadPool() {
+  try {
+    const r = await fetch(API + '/api/pool');
+    const d = await r.json();
+    const bal = parseFloat(d.mrv_balance || 0);
+    const donated = parseFloat(d.total_donated || 0);
+    const claimed = parseFloat(d.total_claimed || 0);
+    const daily = parseFloat(d.daily_claim_amount || 5);
+
+    animateCount(document.getElementById('hero-pool'), 0, bal);
+    animateCount(document.getElementById('hero-donated'), 0, donated);
+    animateCount(document.getElementById('hero-claimed'), 0, claimed);
+    animateCount(document.getElementById('daily-amount'), 0, daily, 800);
+
+    document.getElementById('pool-remain-val').textContent = bal.toLocaleString() + ' MRV';
+    document.getElementById('claim-btn').textContent = 'Claim ' + daily + ' MRV \u2192';
+
+    const pct = donated > 0 ? Math.round((claimed / donated) * 100) : 0;
+    document.getElementById('pool-bar-fill').style.width = pct + '%';
+    document.getElementById('pool-bar-pct').textContent = pct + '% distributed';
+  } catch(e) {
+    document.getElementById('pool-remain-val').textContent = 'API offline';
+  }
+}
+
+/* ─── Build a feed item (no innerHTML) ──────────────────────────── */
+function makeFeedItem(who, amtText, amtClass, timeText) {
+  const row = document.createElement('div');
+  row.className = 'activity-item';
+
+  const whoEl = document.createElement('span');
+  whoEl.className = 'activity-who';
+  whoEl.textContent = who;
+
+  const right = document.createElement('span');
+  const amtEl = document.createElement('span');
+  amtEl.className = 'activity-amt' + (amtClass ? ' ' + amtClass : '');
+  amtEl.textContent = amtText;
+  const timeEl = document.createElement('span');
+  timeEl.className = 'activity-time';
+  timeEl.style.marginLeft = '8px';
+  timeEl.textContent = timeText;
+
+  right.appendChild(amtEl);
+  right.appendChild(timeEl);
+  row.appendChild(whoEl);
+  row.appendChild(right);
+  return row;
+}
+
+function emptyFeedItem(msg, dim) {
+  const row = document.createElement('div');
+  row.className = 'activity-item';
+  const sp = document.createElement('span');
+  sp.className = 'activity-who';
+  sp.style.color = dim || 'rgba(250,248,243,0.3)';
+  sp.textContent = msg;
+  row.appendChild(sp);
+  return row;
+}
+
+/* ─── Feeds ──────────────────────────────────────────────────────── */
+async function loadFeeds() {
+  try {
+    const [dons, claims] = await Promise.all([
+      fetch(API + '/api/donations/recent').then(r => r.json()),
+      fetch(API + '/api/claims/recent').then(r => r.json())
+    ]);
+
+    const donEl = document.getElementById('donations-feed');
+    const clmEl = document.getElementById('claims-feed');
+    const abEl  = document.getElementById('alphabot-donations');
+
+    donEl.textContent = '';
+    clmEl.textContent = '';
+    abEl.textContent  = '';
+
+    const sourceLabel = function(s) {
+      if (s === 'alphabot') return String.fromCodePoint(0x1F916) + ' AlphaBot';
+      if (s === 'admin') return '\uD83D\uDC51 Admin';
+      return '\u25C8 ' + (s || 'Donor');
+    };
+
+    if (dons && dons.length) {
+      dons.slice(0, 8).forEach(function(d) {
+        donEl.appendChild(makeFeedItem(
+          sourceLabel(d.source),
+          '+' + parseFloat(d.amount_mrv).toFixed(0) + ' MRV',
+          '',
+          timeAgo(d.created_at)
+        ));
+      });
+
+      const abDons = dons.filter(function(d) { return d.source === 'alphabot'; }).slice(0, 5);
+      if (abDons.length) {
+        abDons.forEach(function(d) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin-top:6px;font-size:.78rem;color:rgba(250,248,243,.4)';
+          p.textContent = '+' + parseFloat(d.amount_mrv).toFixed(2) + ' MRV — ' + timeAgo(d.created_at);
+          abEl.appendChild(p);
+        });
+      } else {
+        const p = document.createElement('p');
+        p.style.cssText = 'color:rgba(250,248,243,.3);margin-top:6px;font-size:.82rem';
+        p.textContent = 'Waiting for AlphaBot...';
+        abEl.appendChild(p);
+      }
+    } else {
+      donEl.appendChild(emptyFeedItem('No donations yet'));
+      const p = document.createElement('p');
+      p.style.cssText = 'color:rgba(250,248,243,.3);margin-top:6px;font-size:.82rem';
+      p.textContent = 'Waiting for AlphaBot...';
+      abEl.appendChild(p);
+    }
+
+    if (claims && claims.length) {
+      claims.slice(0, 8).forEach(function(c) {
+        clmEl.appendChild(makeFeedItem(
+          c.email || 'Anonymous',
+          '+' + parseFloat(c.amount_mrv).toFixed(0) + ' MRV',
+          'claim',
+          timeAgo(c.created_at)
+        ));
+      });
+    } else {
+      clmEl.appendChild(emptyFeedItem('No claims yet — be first!'));
+    }
+  } catch(e) {
+    console.log('Feed error:', e);
+  }
+}
+
+/* ─── Wallet connect ─────────────────────────────────────────────── */
+async function connectWalletForClaim() {
+  try {
+    const result = await morvenWallet.login();
+    _claimJwt = result.jwt;
+    _claimWalletId = result.user && result.user.wallet_id ? result.user.wallet_id : '';
+    const info = document.getElementById('wallet-connected-info');
+    info.style.display = 'block';
+    info.textContent = '\u2705 Connected: ' + (
+      (result.user && (result.user.display_name || result.user.email)) || _claimWalletId || 'Wallet'
+    );
+    toast('Wallet connected!', 'ok');
+  } catch(e) {
+    toast(e.message || 'Connection failed', 'er');
+  }
+}
+
+/* ─── Daily claim ────────────────────────────────────────────────── */
+async function doClaim() {
+  const email = document.getElementById('claim-email').value.trim();
+  if (!email && !_claimWalletId) {
+    toast('Enter your email or connect your wallet', 'er');
+    return;
+  }
+  const btn = document.getElementById('claim-btn');
+  btn.disabled = true;
+  btn.textContent = 'Claiming\u2026';
+  try {
+    const body = {};
+    if (email) body.email = email;
+    if (_claimWalletId) body.wallet_id = _claimWalletId;
+    const r = await fetch(API + '/api/claim/daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (!r.ok || d.error) {
+      toast(d.error || 'Claim failed', 'er');
+      btn.disabled = false;
+      btn.textContent = 'Claim MRV \u2192';
+      return;
+    }
+    const res = document.getElementById('claim-result');
+    res.style.display = 'block';
+    res.textContent = d.message || ('\u2705 Claimed ' + d.amount_mrv + ' MRV! TX: ' + (d.claim_id || '').slice(0, 8));
+    toast(d.message || 'Claimed!', 'ok');
+    btn.textContent = '\u2713 Claimed Today';
+    loadPool();
+    loadFeeds();
+  } catch(e) {
+    toast('Network error — try again', 'er');
+    btn.disabled = false;
+    btn.textContent = 'Claim MRV \u2192';
+  }
+}
+
+/* ─── Donate ─────────────────────────────────────────────────────── */
+function setAmount(amt, el) {
+  _donateAmt = amt;
+  document.getElementById('donate-usd').value = amt;
+  updateMrvEquiv(amt);
+  document.querySelectorAll('.amount-pill').forEach(function(p) { p.classList.remove('active'); });
+  el.classList.add('active');
+}
+
+function updateMrvEquiv(usd) {
+  const mrv = Math.round(parseFloat(usd || 0) * USD_MRV_RATE);
+  document.getElementById('mrv-equiv-amount').textContent = mrv.toLocaleString();
+}
+
+async function doDonate() {
+  const usd = parseFloat(document.getElementById('donate-usd').value || 0);
+  if (usd <= 0) { toast('Enter a donation amount', 'er'); return; }
+  const name = document.getElementById('donate-name').value.trim() || 'Anonymous';
+  const note = document.getElementById('donate-note').value.trim();
+  const mrv  = usd * USD_MRV_RATE;
+
+  if (!confirm('Donate $' + usd + ' \u2192 ' + mrv + ' MRV to the humanitarian pool?')) return;
+
+  try {
+    const r = await fetch(API + '/api/donate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: name, usd_amount: usd, amount: mrv, note: note })
+    });
+    const d = await r.json();
+    if (d.success) {
+      toast('\uD83D\uDC9A Thank you! ' + mrv + ' MRV added to the pool', 'ok');
+      loadPool();
+      loadFeeds();
+      document.getElementById('donate-usd').value = '';
+      document.getElementById('donate-name').value = '';
+      document.getElementById('donate-note').value = '';
+    } else {
+      toast(d.error || 'Donation failed', 'er');
+    }
+  } catch(e) {
+    toast('Could not reach AidDrop server', 'er');
+  }
+}
+
+/* ─── Scroll animations ──────────────────────────────────────────── */
+const obs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(function(el) { obs.observe(el); });
+
+window.addEventListener('scroll', function() {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ─── Init ────────────────────────────────────────────────────────── */
+updateMrvEquiv(5);
+loadPool();
+loadFeeds();
+setInterval(function() { loadPool(); loadFeeds(); }, 30000);
+</script>
+</body>
+</html>
