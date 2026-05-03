@@ -1,0 +1,8 @@
+{
+  "appId": "com.morven.aiddrop",
+  "appName": "AidDrop — Daily Aid",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
