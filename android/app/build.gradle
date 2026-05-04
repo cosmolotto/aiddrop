@@ -7,10 +7,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.morven.aiddrop"
+    namespace = "com.aiddrop.daily"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.morven.aiddrop"
+        applicationId "com.aiddrop.daily"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

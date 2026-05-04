@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">AidDrop — Daily Aid</string>
     <string name="title_activity_main">AidDrop — Daily Aid</string>
-    <string name="package_name">com.morven.aiddrop</string>
-    <string name="custom_url_scheme">com.morven.aiddrop</string>
+    <string name="package_name">com.aiddrop.daily</string>
+    <string name="custom_url_scheme">com.aiddrop.daily</string>
 </resources>

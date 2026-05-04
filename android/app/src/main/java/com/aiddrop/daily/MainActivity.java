@@ -1,4 +1,4 @@
-package com.morven.aiddrop;
+package com.aiddrop.daily;
 
 import com.getcapacitor.BridgeActivity;
 
