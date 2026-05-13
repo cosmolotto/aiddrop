@@ -145,6 +145,7 @@ footer .footer-links{display:flex;gap:24px;justify-content:center;margin:20px 0;
     <a href="#claim">Claim MRV</a>
     <a href="#donate">Donate</a>
     <a href="#how">How It Works</a>
+    <span id="nav-mrv-bal" style="display:none;font-size:.78rem;font-weight:600;color:var(--green);background:var(--green-pale);border:1px solid rgba(74,124,89,.25);padding:6px 12px;border-radius:100px">◈ <span id="nav-mrv-bal-val">—</span> MRV</span>
     <a href="#claim" class="nav-cta">Get MRV →</a>
   </div>
 </nav>
@@ -286,6 +287,8 @@ footer .footer-links{display:flex;gap:24px;justify-content:center;margin:20px 0;
         <input type="text" id="donate-note" placeholder="For communities in flood-affected regions…">
       </div>
       <button class="btn btn-terra btn-lg" style="width:100%;border-radius:12px" onclick="doDonate()">Donate Now →</button>
+      <div style="display:flex;align-items:center;gap:10px;margin:14px 0 10px"><div style="flex:1;height:1px;background:var(--border)"></div><span style="font-size:.7rem;color:var(--earth3);letter-spacing:.1em">OR</span><div style="flex:1;height:1px;background:var(--border)"></div></div>
+      <button id="donate-mrv-btn" class="btn btn-green" style="width:100%;border-radius:12px" onclick="doDonateWithMrv()">◈ Donate with MRV directly</button>
       <p style="font-size:.75rem;color:var(--earth3);margin-top:12px;text-align:center">MRV is a utility token distributed freely. This is not a financial product.</p>
     </div>
   </div>
@@ -511,6 +514,48 @@ async function loadFeeds() {
   }
 }
 
+/* ─── Nav MRV balance pill ───────────────────────────────────────── */
+async function refreshNavBalance() {
+  try {
+    if (typeof morvenWallet === 'undefined') return;
+    const bal = await morvenWallet.getBalance();
+    const pill = document.getElementById('nav-mrv-bal');
+    document.getElementById('nav-mrv-bal-val').textContent = parseFloat(bal.mrv || 0).toFixed(1);
+    pill.style.display = 'inline-flex';
+  } catch (e) { /* not logged in — pill stays hidden */ }
+}
+
+/* ─── Donate with MRV (from wallet) ──────────────────────────────── */
+async function doDonateWithMrv() {
+  const usd = parseFloat(document.getElementById('donate-usd').value || 0);
+  if (usd <= 0) { toast('Enter a donation amount', 'er'); return; }
+  const name = document.getElementById('donate-name').value.trim() || 'Anonymous';
+  const note = document.getElementById('donate-note').value.trim();
+  const mrv  = Math.round(usd * USD_MRV_RATE);
+  const btn = document.getElementById('donate-mrv-btn');
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Opening wallet…';
+  try {
+    const auth = typeof morvenWallet.isLoggedIn === 'function' && morvenWallet.isLoggedIn()
+      ? { jwt: null } : await morvenWallet.login();
+    const tx = await morvenWallet.pay(auth.jwt, mrv, 'aiddrop-donate-' + (name || 'anon'));
+    if (!tx.success) throw new Error(tx.error || 'Payment failed');
+    await fetch(API + '/api/donate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: name, usd_amount: usd, amount: mrv, note: note, tx_id: tx.tx_id })
+    });
+    toast('◈ ' + mrv + ' MRV donated! TX: ' + (tx.tx_id || '').slice(0, 8), 'ok');
+    loadPool(); loadFeeds(); refreshNavBalance();
+  } catch (e) {
+    toast(e.message || 'MRV donation failed — try Donate Now (USD) instead', 'er');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
 /* ─── Wallet connect ─────────────────────────────────────────────── */
 async function connectWalletForClaim() {
   try {
@@ -523,6 +568,7 @@ async function connectWalletForClaim() {
       (result.user && (result.user.display_name || result.user.email)) || _claimWalletId || 'Wallet'
     );
     toast('Wallet connected!', 'ok');
+    refreshNavBalance();
   } catch(e) {
     toast(e.message || 'Connection failed', 'er');
   }
@@ -627,6 +673,7 @@ window.addEventListener('scroll', function() {
 updateMrvEquiv(5);
 loadPool();
 loadFeeds();
+refreshNavBalance();
 setInterval(function() { loadPool(); loadFeeds(); }, 30000);
 </script>
 </body>
